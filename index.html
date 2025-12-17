@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RAFA CRM — Lead Capture</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Firebase SDKs -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<style>
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,#f7d774,#d4a017,#b89100);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.card{
+  background:#fff9e6;
+  width:420px;
+  padding:30px;
+  border-radius:18px;
+  box-shadow:0 25px 50px rgba(0,0,0,0.35);
+  border:1px solid #caa200;
+}
+
+h1{
+  text-align:center;
+  margin-bottom:5px;
+  color:#000;
+}
+.subtitle{
+  text-align:center;
+  font-size:14px;
+  color:#333;
+  margin-bottom:20px;
+}
+
+input, select, textarea, button{
+  width:100%;
+  padding:12px;
+  margin-bottom:12px;
+  border-radius:8px;
+  border:1px solid #caa200;
+  font-size:14px;
+  color:#000;
+}
+textarea{ resize:none; }
+
+button{
+  background:black;
+  color:#f7d774;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+}
+button:hover{ opacity:0.9; }
+
+.success{
+  text-align:center;
+  margin-top:10px;
+  font-weight:600;
+  color:#000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>RAFA CRM</h1>
+  <div class="subtitle">Premium Sales Lead Capture</div>
+
+  <input id="name" placeholder="Full Name">
+  <input id="email" placeholder="Email Address">
+  <input id="phone" placeholder="Phone Number">
+
+  <select id="service">
+    <option value="">Interested Service</option>
+    <option>Digital Marketing</option>
+    <option>Google Ads</option>
+    <option>Social Media Marketing</option>
+    <option>Website Development</option>
+    <option>Other</option>
+  </select>
+
+  <select id="source">
+    <option value="">Lead Source</option>
+    <option>Website</option>
+    <option>Referral</option>
+    <option>Online Ads</option>
+    <option>Walk-in</option>
+  </select>
+
+  <input id="value" type="number" placeholder="Estimated Deal Value (€)">
+  <textarea id="notes" rows="3" placeholder="Additional notes"></textarea>
+
+  <button onclick="addLead()">Submit Lead</button>
+  <div id="msg" class="success"></div>
+</div>
+
+<script>
+/* 🔥 FIREBASE CONFIG — REPLACE WITH YOUR OWN */
+const firebaseConfig = {
+  apiKey: "AIzaSyDwdA6yxV_dOq5FJQ2lQvQ0_y2jcu1bYl8",
+  authDomain: "rafa-crm-2f118.firebaseapp.com",
+  projectId: "rafa-crm-2f118",
+  storageBucket: "rafa-crm-2f118.firebasestorage.app",
+  messagingSenderId: "769523596904",
+  appId: "1:769523596904:web:490decd7bc60153099c5dd"
+};
+
+/* Initialize Firebase */
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+/* Add Lead */
+function addLead(){
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const phone = document.getElementById("phone").value;
+  const service = document.getElementById("service").value;
+  const source = document.getElementById("source").value;
+  const value = document.getElementById("value").value;
+  const notes = document.getElementById("notes").value;
+
+  if(!name || !email || !value){
+    alert("Please fill mandatory fields");
+    return;
+  }
+
+  db.collection("leads").add({
+    name,
+    email,
+    phone,
+    service,
+    source,
+    notes,
+    value: Number(value),
+    stage: "Open",
+    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+  }).then(()=>{
+    document.getElementById("msg").innerText = "Lead submitted successfully!";
+    document.querySelectorAll("input,select,textarea").forEach(e => e.value="");
+  }).catch(err=>{
+    alert("Error saving lead");
+    console.error(err);
+  });
+}
+</script>
+
+</body>
+</html>
